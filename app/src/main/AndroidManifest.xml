@@ -1,13 +1,21 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Privileged: granted automatically to /system/priv-app apps on Android 7.x. -->
+    <!-- Needed to change Settings.Global animation scales. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Privileged: applies animation scales immediately through WindowManager. -->
+    <uses-permission android:name="android.permission.SET_ANIMATION_SCALE" />
+    <!-- Lets the app re-grant its own overlay app-op if the user revokes it. -->
+    <uses-permission android:name="android.permission.UPDATE_APP_OPS_STATS" />
 
     <application
+        android:name=".OveruseApp"
         android:allowBackup="false"
         android:label="@string/app_name"
+        android:persistent="true"
         android:theme="@style/AppTheme">
 
         <activity android:name=".MainActivity" android:exported="true">

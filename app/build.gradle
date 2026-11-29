@@ -7,8 +7,32 @@ android {
     defaultConfig {
         applicationId 'com.doubleduo.overusecontroller'
         minSdk 23
+        // Kept at 25 on purpose: the target ROM is Android 7.1.1 and a higher
+        // target would opt into background/notification restrictions.
         targetSdk 25
-        versionCode 1
-        versionName '0.1'
+        versionCode 6
+        versionName '0.6.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Installed as a priv-app, not via the Play Store, so the debug key is enough.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        // ExpiredTargetSdkVersion etc. are expected for a 7.1.1 system app.
+        abortOnError false
     }
 }

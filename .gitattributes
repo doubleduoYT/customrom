@@ -1,1 +1,5 @@
 *.zip filter=lfs diff=lfs merge=lfs -text
+# Recovery scripts must keep LF line endings or /sbin/sh fails to run them.
+twrp/** text eol=lf
+*.sh text eol=lf
+gradlew text eol=lf

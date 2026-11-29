@@ -1,0 +1,41 @@
+#!/sbin/sh
+# Overuse Controller uninstaller: removes the priv-app and resets animation scales.
+
+__FUNCTIONS__
+
+ui_print "Removing Overuse Controller..."
+mount_system
+
+DEST="$SYS/priv-app/$PKG_DIR_NAME"
+if [ -d "$DEST" ]; then
+  rm -rf "$DEST"
+  ui_print "Removed $DEST"
+else
+  ui_print "App was not installed in $DEST"
+fi
+
+# The app raises the animation scales while a stage is active. If it is removed
+# mid-stage they would stay slow, so reset them to the Android default (1.0).
+# Android 7 stores Settings.Global as plain XML. Skipped if /data is encrypted.
+if mount_data; then
+  rm -rf /data/app/$PKG_NAME-* 2>/dev/null
+  CHANGED=0
+  for XML in /data/system/users/*/settings_global.xml; do
+    [ -f "$XML" ] || continue
+    grep -q "<setting" "$XML" || continue  # not plain XML, leave it alone
+    sed -i -r 's/(name="(window_animation_scale|transition_animation_scale|animator_duration_scale)" value=")[^"]*"/\11.0"/g' "$XML"
+    CHANGED=1
+  done
+  if [ "$CHANGED" = 1 ]; then
+    ui_print "Animation scales reset to 1.0"
+  else
+    ui_print "settings_global.xml not found; reset animation scales in Developer options"
+  fi
+else
+  ui_print "/data not available (encrypted?)."
+  ui_print "Reset animation scales in Developer options."
+fi
+
+cleanup
+ui_print "Done. Reboot system."
+exit 0

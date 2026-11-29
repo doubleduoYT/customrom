@@ -1,0 +1,31 @@
+#!/sbin/sh
+# Overuse Controller installer: copies the APK into /system/priv-app.
+
+__FUNCTIONS__
+
+ui_print "Installing Overuse Controller __VERSION__..."
+mount_system
+
+rm -rf "$WORK"
+mkdir -p "$WORK"
+unzip -o "$ZIPFILE" "system/priv-app/$PKG_DIR_NAME/$PKG_DIR_NAME.apk" -d "$WORK" >/dev/null 2>&1 \
+  || abort "Could not extract files from zip"
+APK="$WORK/system/priv-app/$PKG_DIR_NAME/$PKG_DIR_NAME.apk"
+[ -f "$APK" ] || abort "APK missing in zip"
+
+DEST="$SYS/priv-app/$PKG_DIR_NAME"
+rm -rf "$DEST"
+mkdir -p "$DEST"
+cp -f "$APK" "$DEST/$PKG_DIR_NAME.apk" || abort "Copy failed (is /system full?)"
+set_system_file "$DEST" 0755
+set_system_file "$DEST/$PKG_DIR_NAME.apk" 0644
+
+# A previously side-loaded copy in /data/app would shadow the system copy.
+if mount_data; then
+  rm -rf /data/app/$PKG_NAME-* 2>/dev/null
+fi
+
+ui_print "Installed to $DEST"
+cleanup
+ui_print "Done. Reboot system."
+exit 0
